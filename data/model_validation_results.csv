@@ -1,0 +1,11 @@
+ValidationCheck,Passed
+24 hourly records available,1
+Solar and load data are non-negative,1
+Battery SOC stays within limits,1
+Battery charging power stays within limit,1
+Battery discharging power stays within limit,1
+No simultaneous charging and discharging,1
+Grid import and export are non-negative,1
+Hourly power balance is satisfied,1
+Battery energy balance is satisfied,1
+Initial and final SOC are equal,1

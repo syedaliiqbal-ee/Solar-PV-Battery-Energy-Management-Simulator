@@ -1,0 +1,14 @@
+metric,value,unit
+Total Solar Generation,30.8,kWh
+Total Building Demand,35.5,kWh
+Battery Charging,7.36842105263158,kWh
+Battery Discharging,6.65,kWh
+Grid Import,12.55,kWh
+Grid Export,7.13157894736842,kWh
+Initial Battery SOC,20,%
+Final Battery SOC,20,%
+Solar Self-Consumption Ratio,76.8455228981545,%
+Load Served by PV and Battery,64.6478873239437,%
+Grid Dependency,35.3521126760563,%
+Battery Conversion Losses,0.718421052631579,kWh
+System Energy Balance Error,1.4210854715202e-14,kWh

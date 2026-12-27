@@ -1,0 +1,145 @@
+
+clc;
+clear;
+close all;
+
+%% Import Data
+solarData = readtable('../data/solar_profile.csv');
+loadData = readtable('../data/load_profile.csv');
+
+solarPower = solarData.PV_Power_kW;
+loadPower = loadData.Load_Power_kW;
+
+dt = 1;
+
+%% Battery Parameters
+batteryCapacity = 10;
+
+initialSOC = 20;
+minSOC = 20;
+maxSOC = 90;
+
+maxChargePower = 2;
+maxDischargePower = 2;
+
+chargeEfficiency = 0.95;
+dischargeEfficiency = 0.95;
+
+%% Solar PV Capacity Scenarios
+pvCapacities = [3; 5; 7];
+
+nScenarios = length(pvCapacities);
+nHours = length(solarPower);
+
+%% Initialize Results
+gridImportNoBattery = zeros(nScenarios,1);
+gridImportWithBattery = zeros(nScenarios,1);
+gridExportWithBattery = zeros(nScenarios,1);
+finalSOCResults = zeros(nScenarios,1);
+
+%% Run Each PV Capacity Scenario
+for scenario = 1:nScenarios
+
+    % Scale the 5 kWp reference solar profile
+    pvScenario = solarPower * (pvCapacities(scenario) / 5);
+
+    % Grid import without battery
+    gridImportNoBattery(scenario) = ...
+        sum(max(loadPower - pvScenario, 0)) * dt;
+
+    % Battery energy limits
+    maxBatteryEnergy = batteryCapacity * maxSOC / 100;
+    minBatteryEnergy = batteryCapacity * minSOC / 100;
+
+    batteryEnergy = batteryCapacity * initialSOC / 100;
+
+    gridImport = zeros(nHours,1);
+    gridExport = zeros(nHours,1);
+
+    %% Energy Management
+    for k = 1:nHours
+
+        surplus = max(pvScenario(k) - loadPower(k), 0);
+        deficit = max(loadPower(k) - pvScenario(k), 0);
+
+        % Battery Charging
+        if surplus > 0
+
+            availableCapacity = ...
+                (maxBatteryEnergy - batteryEnergy) ...
+                / (chargeEfficiency * dt);
+
+            batteryCharge = min([surplus, ...
+                maxChargePower, availableCapacity]);
+
+            batteryEnergy = batteryEnergy + ...
+                batteryCharge * chargeEfficiency * dt;
+
+            gridExport(k) = surplus - batteryCharge;
+
+        % Battery Discharging
+        elseif deficit > 0
+
+            availableEnergy = ...
+                (batteryEnergy - minBatteryEnergy) ...
+                * dischargeEfficiency / dt;
+
+            batteryDischarge = min([deficit, ...
+                maxDischargePower, availableEnergy]);
+
+            batteryEnergy = batteryEnergy - ...
+                batteryDischarge / dischargeEfficiency * dt;
+
+            gridImport(k) = deficit - batteryDischarge;
+
+        end
+
+    end
+
+    %% Store Results
+    gridImportWithBattery(scenario) = sum(gridImport) * dt;
+
+    gridExportWithBattery(scenario) = sum(gridExport) * dt;
+
+    finalSOCResults(scenario) = ...
+        batteryEnergy / batteryCapacity * 100;
+
+end
+
+%% Calculate Import Reduction
+importReduction = ...
+    (gridImportNoBattery - gridImportWithBattery) ...
+    ./ gridImportNoBattery * 100;
+
+%% Display Results
+resultsTable = table(pvCapacities, ...
+    gridImportNoBattery, gridImportWithBattery, ...
+    gridExportWithBattery, finalSOCResults, ...
+    importReduction, ...
+    'VariableNames', {'PV_Capacity_kWp', ...
+    'ImportWithoutBattery_kWh', ...
+    'ImportWithBattery_kWh', ...
+    'ExportWithBattery_kWh', ...
+    'FinalSOC_Percent', ...
+    'ImportReduction_Percent'});
+
+disp('--- PV Capacity Analysis ---');
+disp(resultsTable);
+
+%% Plot Comparison
+figure;
+
+bar(pvCapacities, ...
+    [gridImportNoBattery, gridImportWithBattery], ...
+    'grouped');
+
+xlabel('Solar PV Capacity (kWp)');
+ylabel('Daily Grid Import (kWh)');
+
+title('Effect of Solar PV Capacity on Grid Import');
+
+legend('Without Battery', 'With Battery', ...
+    'Location', 'best');
+
+xticks(pvCapacities);
+grid on;
