@@ -54,3 +54,34 @@ The model has passed 10 automated validation checks covering battery limits, pow
 
 ## 8. Project Status
 The simplified 24-hour energy-management simulation, performance studies, result exports and automated validation have been completed.
+
+## 9. How to Run the Project
+
+### Requirements
+- MATLAB
+- The project files and CSV datasets included in this repository
+
+### Execution Steps
+
+1. Download or clone this repository.
+2. Extract the project folder.
+3. Open MATLAB.
+4. Navigate to the project's `MATLAB` directory.
+5. Ensure that the `data`, `figures`, and `documentation` folders remain in the parent project directory.
+6. Open `run_project.m`.
+7. Click Run.
+
+The master execution script runs the input-data checks, simulation analyses, battery validation, graph generation and documentation update.
+
+### Output Files
+
+The simulation generates:
+- Hourly simulation results in `data/`.
+- Performance summary in `data/`.
+- Model validation results in `data/`.
+- Simulation graphs in `figures/`.
+
+### Main Execution File
+
+`MATLAB/run_project.m`
+
